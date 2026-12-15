@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Week 8 · Task 1 — JWT Authentication Testbench</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #131b31;
+      --border: rgba(255, 255, 255, 0.1);
+      --primary: #6366f1;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #1e293b, var(--bg) 65%);
+      color: var(--text);
+      padding: 2rem 1.25rem;
+      min-height: 100vh;
+    }
+    .container { max-width: 1024px; margin: 0 auto; }
+    header { margin-bottom: 1.75rem; }
+    h1 { font-size: 1.9rem; margin-bottom: 0.35rem; }
+    p.sub { color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; margin-bottom: 1.25rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+    h2 { font-size: 1.1rem; margin-bottom: 0.9rem; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.25rem; }
+    input, select {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #090e1c;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+    }
+    button {
+      padding: 0.55rem 0.95rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      margin-right: 0.4rem;
+      margin-bottom: 0.4rem;
+    }
+    button.secondary { background: #334155; }
+    button.success { background: var(--accent); color: #042f2e; }
+    button.danger { background: var(--danger); }
+    pre {
+      background: #060914;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      color: #38bdf8;
+      max-height: 360px;
+      white-space: pre-wrap;
+    }
+    .token-box {
+      word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: #a5b4fc;
+      background: #090e1c;
+      padding: 0.65rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Student Placement Tracker — JWT Authentication API</h1>
+      <p class="sub">Week 8 · Task 1 — Register, log in, inspect your Bearer JWT, and query protected API endpoints.</p>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Register User (POST /api/auth/register)</h2>
+        <label>Full Name</label>
+        <input id="regName" value="Aarav Sharma" />
+        <label>Email</label>
+        <input id="regEmail" value="aarav@example.com" />
+        <label>Password (min 8 chars)</label>
+        <input id="regPass" type="password" value="Password123!" />
+        <label>Role</label>
+        <select id="regRole">
+          <option value="student">student</option>
+          <option value="recruiter">recruiter</option>
+        </select>
+        <button onclick="registerUser()">Register &amp; Issue JWT</button>
+      </div>
+
+      <div class="card">
+        <h2>2. Login User (POST /api/auth/login)</h2>
+        <label>Email</label>
+        <input id="loginEmail" value="aarav@example.com" />
+        <label>Password</label>
+        <input id="loginPass" type="password" value="Password123!" />
+        <button class="success" onclick="loginUser()">Login &amp; Get Token</button>
+        <button class="danger" onclick="logoutUser()">Logout (Revoke Token)</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 1.25rem;">
+      <h2>3. Active JWT &amp; Protected Resource Calls</h2>
+      <div class="token-box" id="tokenDisplay">No JWT stored yet. Register or log in above.</div>
+      <button onclick="callProtected('/api/auth/verify')">GET /api/auth/verify</button>
+      <button onclick="callProtected('/api/auth/profile')">GET /api/auth/profile</button>
+      <button onclick="callProtected('/api/students')">GET /api/students (Protected)</button>
+      <button onclick="callProtected('/api/students/stats')">GET /api/students/stats (Protected)</button>
+      <button class="secondary" onclick="callWithoutToken()">Test /api/students WITHOUT Token (401)</button>
+      <button class="secondary" onclick="clearToken()">Clear Local Token</button>
+    </div>
+
+    <div class="card">
+      <h2>API Response</h2>
+      <pre id="output">// Trigger an endpoint above to inspect the live response...</pre>
+    </div>
+  </div>
+
+  <script>
+    let jwtToken = localStorage.getItem('week8_jwt') || '';
+    updateTokenBox();
+
+    function updateTokenBox() {
+      document.getElementById('tokenDisplay').textContent =
+        jwtToken || 'No JWT stored yet. Register or log in above.';
+    }
+
+    function setToken(token) {
+      jwtToken = token || '';
+      if (jwtToken) localStorage.setItem('week8_jwt', jwtToken);
+      else localStorage.removeItem('week8_jwt');
+      updateTokenBox();
+    }
+
+    function clearToken() {
+      setToken('');
+    }
+
+    function showResponse(status, data) {
+      document.getElementById('output').textContent =
+        `// HTTP ${status}\n` + JSON.stringify(data, null, 2);
+    }
+
+    async function registerUser() {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('regName').value,
+          email: document.getElementById('regEmail').value,
+          password: document.getElementById('regPass').value,
+          role: document.getElementById('regRole').value
+        })
+      });
+      const data = await res.json();
+      if (data.token) setToken(data.token);
+      showResponse(res.status, data);
+    }
+
+    async function loginUser() {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('loginEmail').value,
+          password: document.getElementById('loginPass').value
+        })
+      });
+      const data = await res.json();
+      if (data.token) setToken(data.token);
+      showResponse(res.status, data);
+    }
+
+    async function logoutUser() {
+      const res = await fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: jwtToken ? { Authorization: `Bearer ${jwtToken}` } : {}
+      });
+      const data = await res.json();
+      showResponse(res.status, data);
+    }
+
+    async function callProtected(url) {
+      const res = await fetch(url, {
+        headers: jwtToken ? { Authorization: `Bearer ${jwtToken}` } : {}
+      });
+      const data = await res.json();
+      showResponse(res.status, data);
+    }
+
+    async function callWithoutToken() {
+      const res = await fetch('/api/students');
+      const data = await res.json();
+      showResponse(res.status, data);
+    }
+  </script>
+</body>
+</html>
+

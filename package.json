@@ -1,0 +1,35 @@
+{
+  "name": "week8-task1-jwt-auth-backend",
+  "version": "1.0.0",
+  "description": "Node.js & Express backend integrating JSON Web Token (JWT) authentication to secure Student Placement Tracker API routes",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/auth.test.js"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "jwt",
+    "jsonwebtoken",
+    "authentication",
+    "bcryptjs",
+    "rest-api",
+    "student-placement-tracker"
+  ],
+  "author": "ruthu2005",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "supertest": "^7.0.0"
+  }
+}
+
